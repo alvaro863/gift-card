@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StartLab — Generador de Gift Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C878;
+    --gold-pale: #F5E6B8;
+    --dark: #0D0D0D;
+    --dark-2: #161616;
+    --dark-3: #1E1E1E;
+    --white: #FFFFFF;
+    --gray-1: rgba(255,255,255,0.08);
+    --gray-2: rgba(255,255,255,0.14);
+    --text-muted: rgba(255,255,255,0.4);
+    --text-dim: rgba(255,255,255,0.65);
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: #0A0A0A;
+    font-family: 'Outfit', sans-serif;
+    color: var(--white);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+
+  .header-logo span { color: var(--gold); }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 32px;
+    width: 100%;
+    max-width: 1000px;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── Form Panel ── */
+  .panel {
+    background: var(--dark-2);
+    border: 1px solid var(--gray-2);
+    border-radius: 20px;
+    padding: 32px;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    background: var(--dark-3);
+    border: 1px solid var(--gray-2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--gold);
+  }
+
+  .field input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* ── Generate Button ── */
+  .btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: #1a1000;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 8px;
+  }
+
+  .btn-generate:hover { opacity: 0.9; }
+  .btn-generate:active { transform: scale(0.98); }
+
+  /* ── Right Column ── */
+  .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Card Preview ── */
+  .preview-wrap {
+    background: var(--dark-2);
+    border: 1px solid var(--gray-2);
+    border-radius: 20px;
+    padding: 24px;
+  }
+
+  .preview-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  canvas#giftCard {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+  }
+
+  /* ── Actions ── */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-action {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+  }
+
+  .btn-download {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: #1a1000;
+  }
+
+  .btn-download:hover { opacity: 0.9; }
+  .btn-download:active { transform: scale(0.98); }
+
+  .btn-copy {
+    background: var(--dark-3);
+    border: 1px solid var(--gray-2);
+    color: var(--white);
+  }
+
+  .btn-copy:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── WhatsApp Message ── */
+  .message-box {
+    background: var(--dark-2);
+    border: 1px solid var(--gray-2);
+    border-radius: 20px;
+    padding: 24px;
+  }
+
+  .message-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wa-dot {
+    width: 8px; height: 8px;
+    background: #25D366;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  textarea#waMessage {
+    width: 100%;
+    background: var(--dark-3);
+    border: 1px solid var(--gray-2);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    resize: none;
+    outline: none;
+    min-height: 160px;
+  }
+
+  .btn-copy-msg {
+    margin-top: 10px;
+    width: 100%;
+    padding: 11px;
+    background: var(--dark-3);
+    border: 1px solid var(--gray-2);
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-copy-msg:hover { border-color: #25D366; color: #25D366; }
+
+  .copied-flash {
+    font-size: 12px;
+    color: #25D366;
+    text-align: center;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .copied-flash.show { opacity: 1; }
+
+  /* ── Idle state card ── */
+  .idle-card {
+    width: 100%;
+    aspect-ratio: 1.618;
+    border-radius: 12px;
+    background: var(--dark-3);
+    border: 1px dashed var(--gray-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .idle-icon { font-size: 28px; opacity: 0.3; }
+
+  select option { background: #1E1E1E; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Start<span>Lab</span></div>
+  <div class="header-sub">Generador de Gift Cards</div>
+</div>
+
+<div class="layout">
+
+  <!-- Form -->
+  <div class="panel">
+    <div class="panel-title">Datos de la tarjeta</div>
+
+    <div class="field">
+      <label>Nombre completo del cliente</label>
+      <input type="text" id="clientName" placeholder="Ej. Diego Salazar" />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Valor</label>
+        <select id="cardValue">
+          <option value="500">$500 USD</option>
+          <option value="250">$250 USD</option>
+          <option value="1000">$1,000 USD</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Vigencia</label>
+        <select id="expiryDays">
+          <option value="30">30 días</option>
+          <option value="45">45 días</option>
+          <option value="60">60 días</option>
+          <option value="90">90 días</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Fecha de emisión</label>
+      <input type="date" id="issueDate" />
+    </div>
+
+    <button class="btn-generate" onclick="generate()">
+      Generar tarjeta
+    </button>
+  </div>
+
+  <!-- Right -->
+  <div class="right-col">
+
+    <!-- Preview -->
+    <div class="preview-wrap">
+      <div class="preview-label">Vista previa</div>
+      <div class="idle-card" id="idleCard">
+        <div class="idle-icon">🎁</div>
+        <span>Rellena los datos y genera la tarjeta</span>
+      </div>
+      <canvas id="giftCard" width="1200" height="742" style="display:none"></canvas>
+    </div>
+
+    <!-- Download + Copy image -->
+    <div class="actions" id="actionsRow" style="display:none">
+      <button class="btn-action btn-download" onclick="downloadPNG()">
+        ⬇ Descargar PNG
+      </button>
+      <button class="btn-action btn-copy" onclick="copyImage()">
+        ⎘ Copiar imagen
+      </button>
+    </div>
+
+    <!-- WhatsApp message -->
+    <div class="message-box" id="msgBox" style="display:none">
+      <div class="message-label">
+        <span class="wa-dot"></span>
+        Mensaje para WhatsApp
+      </div>
+      <textarea id="waMessage" readonly></textarea>
+      <button class="btn-copy-msg" onclick="copyMsg()">
+        Copiar mensaje
+      </button>
+      <div class="copied-flash" id="copiedFlash">✓ Copiado</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Set today as default issue date
+(function() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('issueDate').value =
+    `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+})();
+
+function getFirstName(full) {
+  return full.trim().split(/\s+/)[0];
+}
+
+function formatExpiry(issueVal, days) {
+  const d = issueVal ? new Date(issueVal + 'T00:00:00') : new Date();
+  d.setDate(d.getDate() + days);
+  const months = ['enero','febrero','marzo','abril','mayo','junio',
+                  'julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function formatExpiryShort(issueVal, days) {
+  const d = issueVal ? new Date(issueVal + 'T00:00:00') : new Date();
+  d.setDate(d.getDate() + days);
+  const months = ['ene','feb','mar','abr','may','jun',
+                  'jul','ago','sep','oct','nov','dic'];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function drawCard(name, value, expiryShort) {
+  const canvas = document.getElementById('giftCard');
+  const ctx = canvas.getContext('2d');
+  const W = 1200, H = 742;
+  ctx.clearRect(0, 0, W, H);
+
+  // ── Background ──────────────────────────────────────────────────────────
+  ctx.fillStyle = '#0D0D0D';
+  roundRect(ctx, 0, 0, W, H, 32);
+  ctx.fill();
+
+  // Diagonal lines (subtle)
+  ctx.save();
+  ctx.globalAlpha = 0.045;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 110;
+  ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, 0); ctx.stroke();
+  ctx.lineWidth = 55;
+  ctx.beginPath(); ctx.moveTo(-130, H); ctx.lineTo(W - 160, 0); ctx.stroke();
+  ctx.restore();
+
+  // Gold glow top-right
+  const grd = ctx.createRadialGradient(W - 60, -50, 0, W - 60, -50, 380);
+  grd.addColorStop(0, 'rgba(201,168,76,0.22)');
+  grd.addColorStop(1, 'rgba(201,168,76,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── Gold separator line ──────────────────────────────────────────────────
+  const sepY = H - 120;
+  const sepGrd = ctx.createLinearGradient(60, 0, W - 60, 0);
+  sepGrd.addColorStop(0, 'rgba(201,168,76,0)');
+  sepGrd.addColorStop(0.3, 'rgba(201,168,76,0.5)');
+  sepGrd.addColorStop(0.7, 'rgba(201,168,76,0.5)');
+  sepGrd.addColorStop(1, 'rgba(201,168,76,0)');
+  ctx.strokeStyle = sepGrd;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(60, sepY);
+  ctx.lineTo(W - 60, sepY);
+  ctx.stroke();
+
+  // ── Bottom gold bar ──────────────────────────────────────────────────────
+  const barGrd = ctx.createLinearGradient(0, 0, W, 0);
+  barGrd.addColorStop(0, 'rgba(201,168,76,0)');
+  barGrd.addColorStop(0.2, '#C9A84C');
+  barGrd.addColorStop(0.5, '#E8C878');
+  barGrd.addColorStop(0.8, '#C9A84C');
+  barGrd.addColorStop(1, 'rgba(201,168,76,0)');
+  ctx.fillStyle = barGrd;
+  ctx.fillRect(0, H - 6, W, 6);
+
+  // ── Logo ─────────────────────────────────────────────────────────────────
+  ctx.font = "600 46px 'Georgia', serif";
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('Start', 60, 90);
+  const startW = ctx.measureText('Start').width;
+  ctx.fillStyle = '#C9A84C';
+  ctx.fillText('Lab', 60 + startW, 90);
+
+  // ── Gift Card badge ───────────────────────────────────────────────────────
+  const badgeText = 'GIFT CARD';
+  ctx.font = "500 22px 'Outfit', sans-serif";
+  const bw = ctx.measureText(badgeText).width;
+  const bx = W - 60 - bw - 28, by = 52;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  roundRect(ctx, bx - 14, by - 10, bw + 28, 42, 21);
+  ctx.fillStyle = 'rgba(201,168,76,0.12)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201,168,76,0.45)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#C9A84C';
+  ctx.font = "500 22px 'Outfit', sans-serif";
+  ctx.fillText(badgeText, bx, by + 26);
+
+  // ── Value ─────────────────────────────────────────────────────────────────
+  const formattedVal = parseInt(value).toLocaleString('en-US');
+  ctx.fillStyle = '#C9A84C';
+  ctx.font = "400 54px 'Georgia', serif";
+  ctx.fillText('$', 60, 320);
+  const dollarW = ctx.measureText('$').width;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = "600 130px 'Georgia', serif";
+  ctx.fillText(formattedVal, 60 + dollarW + 6, 340);
+
+  // Descriptor
+  ctx.fillStyle = 'rgba(255,255,255,0.38)';
+  ctx.font = "300 26px 'Outfit', sans-serif";
+  ctx.fillText('Descuento aplicable en cualquier servicio StartLab', 60, 390);
+
+  // ── Bottom left: name ─────────────────────────────────────────────────────
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.font = "400 18px 'Outfit', sans-serif";
+  ctx.fillText('EMITIDA PARA', 60, sepY + 38);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = "500 42px 'Georgia', serif";
+  ctx.fillText(name, 60, sepY + 86);
+
+  // ── Bottom right: expiry ──────────────────────────────────────────────────
+  ctx.font = "400 18px 'Outfit', sans-serif";
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  const validLabel = 'VÁLIDA HASTA';
+  const vlW = ctx.measureText(validLabel).width;
+  ctx.fillText(validLabel, W - 60 - vlW, sepY + 38);
+
+  ctx.font = "500 34px 'Outfit', sans-serif";
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  const exW = ctx.measureText(expiryShort).width;
+  ctx.fillText(expiryShort, W - 60 - exW, sepY + 82);
+
+  // Clip to rounded rect
+  clipToRounded(ctx, W, H, 32);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function clipToRounded(ctx, w, h, r) {
+  ctx.save();
+  roundRect(ctx, 0, 0, w, h, r);
+  ctx.clip();
+  ctx.restore();
+}
+
+function generate() {
+  const fullName = document.getElementById('clientName').value.trim();
+  if (!fullName) {
+    document.getElementById('clientName').focus();
+    document.getElementById('clientName').style.borderColor = '#C9A84C';
+    return;
+  }
+  document.getElementById('clientName').style.borderColor = '';
+
+  const value     = document.getElementById('cardValue').value;
+  const days      = parseInt(document.getElementById('expiryDays').value);
+  const issueVal  = document.getElementById('issueDate').value;
+  const firstName = getFirstName(fullName);
+  const expiryShort = formatExpiryShort(issueVal, days);
+  const expiryLong  = formatExpiry(issueVal, days);
+  const formattedVal = parseInt(value).toLocaleString('en-US');
+
+  // Draw card
+  document.getElementById('idleCard').style.display = 'none';
+  const canvas = document.getElementById('giftCard');
+  canvas.style.display = 'block';
+  drawCard(fullName, value, expiryShort);
+
+  // Actions
+  document.getElementById('actionsRow').style.display = 'grid';
+
+  // WhatsApp message — first name only in greeting
+  const msg =
+`🎁 *Tu Gift Card StartLab — $${formattedVal} USD*
+
+Hola ${firstName},
+
+Como nuevo miembro de StartLab, tienes una Gift Card valorada en *$${formattedVal} USD* para regalarle a un amigo o conocido.
+
+Cuando esa persona decida unirse a StartLab, solo tiene que mostrarla y se le descontarán *$${formattedVal} USD* en cualquiera de nuestros programas.
+
+📅 Válida hasta el *${expiryLong}*
+
+👉 www.startlabweb.com`;
+
+  document.getElementById('waMessage').value = msg;
+  document.getElementById('msgBox').style.display = 'block';
+}
+
+function downloadPNG() {
+  const canvas = document.getElementById('giftCard');
+  const name = document.getElementById('clientName').value.trim().replace(/\s+/g, '_') || 'cliente';
+  const a = document.createElement('a');
+  a.download = `StartLab_GiftCard_${name}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+async function copyImage() {
+  const canvas = document.getElementById('giftCard');
+  try {
+    canvas.toBlob(async blob => {
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+      showFlash('copiedFlash', '✓ Imagen copiada');
+    });
+  } catch(e) {
+    downloadPNG();
+  }
+}
+
+function copyMsg() {
+  const text = document.getElementById('waMessage').value;
+  navigator.clipboard.writeText(text).then(() => {
+    showFlash('copiedFlash', '✓ Mensaje copiado');
+  }).catch(() => {
+    document.getElementById('waMessage').select();
+    document.execCommand('copy');
+    showFlash('copiedFlash', '✓ Mensaje copiado');
+  });
+}
+
+function showFlash(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
